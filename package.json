@@ -1,0 +1,19 @@
+{
+  "name": "instagram-poster",
+  "version": "1.0.0",
+  "description": "Post photos and carousels to Instagram without opening the Instagram app.",
+  "main": "server-ig.js",
+  "scripts": {
+    "start": "node start.js",
+    "start:server": "node server-ig.js",
+    "dev": "node -r dotenv/config start.js"
+  },
+  "dependencies": {
+    "axios": "^1.7.2",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "localtunnel": "^2.0.2",
+    "multer": "^1.4.5-lts.1"
+  }
+}

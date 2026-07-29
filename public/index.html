@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instagram Poster</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #fafafa;
+      color: #111;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    p.subtitle { color: #666; margin: 0 0 24px; }
+    .card {
+      background: #fff;
+      border: 1px solid #dbdbdb;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .account {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .btn-primary {
+      background: #0095f6;
+      color: #fff;
+    }
+    .btn-primary:hover { background: #1877f2; }
+    .btn-secondary {
+      background: #efefef;
+      color: #111;
+    }
+    .btn-danger {
+      background: #ff4d4d;
+      color: #fff;
+    }
+    .dropzone {
+      border: 2px dashed #c7c7c7;
+      border-radius: 12px;
+      padding: 40px 20px;
+      text-align: center;
+      color: #666;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .dropzone.dragover {
+      border-color: #0095f6;
+      background: #f0f9ff;
+    }
+    .gallery {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .thumb {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid #dbdbdb;
+      cursor: grab;
+      background: #f8f8f8;
+    }
+    .thumb.dragging { opacity: 0.4; }
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .thumb .index {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      background: rgba(0,0,0,0.6);
+      color: #fff;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .thumb .remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(0,0,0,0.5);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+    }
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      border: 1px solid #dbdbdb;
+      border-radius: 8px;
+      padding: 12px;
+      font: inherit;
+      resize: vertical;
+    }
+    .log {
+      white-space: pre-wrap;
+      background: #f8f8f8;
+      border: 1px solid #dbdbdb;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 13px;
+      color: #444;
+      margin-top: 12px;
+      min-height: 40px;
+    }
+    .error { color: #e70000; }
+    .success { color: #008000; }
+    .posts-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    @media (max-width: 600px) { .posts-list { grid-template-columns: repeat(2, 1fr); } }
+    .post-item {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #f0f0f0;
+      display: block;
+      text-decoration: none;
+    }
+    .post-item img, .post-item video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .post-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      color: #fff;
+      opacity: 0;
+      transition: opacity 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      text-align: center;
+      padding: 8px;
+    }
+    .post-item:hover .post-overlay { opacity: 1; }
+    .post-overlay p { margin: 0 0 4px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Instagram Poster</h1>
+    <p class="subtitle">Upload, order, caption, and publish photos without opening Instagram.</p>
+
+    <div class="card" id="accountCard">
+      <div class="account">
+        <div id="accountInfo">Checking connection...</div>
+        <a href="/auth/facebook" id="connectBtn" class="btn btn-primary">Connect Instagram</a>
+        <a href="/auth/logout" id="logoutBtn" class="btn btn-secondary" style="display:none">Disconnect</a>
+      </div>
+    </div>
+
+    <div class="card" id="postCard" style="display:none">
+      <div id="dropzone" class="dropzone">
+        <strong>Drag & drop photos or videos here</strong><br>
+        or click to choose up to 10 images/videos
+        <input type="file" id="fileInput" accept="image/*,video/*" multiple style="display:none">
+      </div>
+      <div id="gallery" class="gallery"></div>
+
+      <div style="margin-top: 20px;">
+        <label style="display:block; margin-bottom:6px; font-weight:600;">Caption</label>
+        <textarea id="caption" placeholder="Write a caption..."></textarea>
+      </div>
+
+      <div style="margin-top: 16px;">
+        <button id="postBtn" class="btn btn-primary" disabled>Post to Instagram</button>
+      </div>
+
+      <div id="log" class="log" style="display:none"></div>
+    </div>
+
+    <div class="card" id="postsCard" style="display:none">
+      <h2 style="margin:0 0 12px; font-size:18px;">Your Posts</h2>
+      <button id="loadPostsBtn" class="btn btn-secondary" style="margin-bottom:12px">Refresh posts</button>
+      <div id="postsList" class="posts-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const accountInfo = document.getElementById('accountInfo');
+    const connectBtn = document.getElementById('connectBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const postCard = document.getElementById('postCard');
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const gallery = document.getElementById('gallery');
+    const captionEl = document.getElementById('caption');
+    const postBtn = document.getElementById('postBtn');
+    const logEl = document.getElementById('log');
+    const postsCard = document.getElementById('postsCard');
+    const loadPostsBtn = document.getElementById('loadPostsBtn');
+    const postsList = document.getElementById('postsList');
+
+    let files = []; // { name, filename, url, type, el }
+
+    function log(msg, type='') {
+      logEl.style.display = 'block';
+      logEl.textContent = msg;
+      logEl.className = 'log ' + type;
+    }
+
+    function uploadError(param) {
+      if (location.search.includes(param)) {
+        log('Connection failed. ' + (param === 'no_business_account' ? 'Your Facebook page must be linked to an Instagram Business or Creator account.' : 'Please check your Meta app settings and try again.'), 'error');
+      }
+    }
+    uploadError('no_business_account');
+    uploadError('callback');
+    uploadError('oauth');
+
+    async function loadAccount() {
+      try {
+        const res = await fetch('/api/account', { credentials: 'same-origin' });
+        const data = await res.json();
+        if (data.connected) {
+          accountInfo.innerHTML = `Connected as <strong>@${data.account.username}</strong>`;
+          connectBtn.style.display = 'none';
+          logoutBtn.style.display = 'inline-flex';
+          postCard.style.display = 'block';
+          postsCard.style.display = 'block';
+          loadPosts();
+        } else {
+          accountInfo.textContent = 'Not connected';
+        }
+      } catch (e) {
+        accountInfo.textContent = 'Not connected';
+      }
+    }
+    loadAccount();
+
+    function renderGallery() {
+      gallery.innerHTML = '';
+      files.forEach((item, idx) => {
+        item.el = document.createElement('div');
+        item.el.className = 'thumb';
+        item.el.draggable = true;
+        item.el.dataset.index = idx;
+        item.el.innerHTML = `
+          <span class="index">${idx + 1}</span>
+          <button class="remove" title="Remove">&times;</button>
+          ${item.type.startsWith('video/') ? '<video src="' + item.url + '" muted playsinline loop style="width:100%;height:100%;object-fit:cover"></video>' : '<img src="' + item.url + '" alt="">'}
+        `;
+        item.el.querySelector('.remove').onclick = (e) => {
+          e.stopPropagation();
+          files = files.filter(f => f !== item);
+          URL.revokeObjectURL(item.url);
+          renderGallery();
+          updatePostButton();
+        };
+        item.el.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('text/plain', idx);
+          item.el.classList.add('dragging');
+        });
+        item.el.addEventListener('dragend', () => item.el.classList.remove('dragging'));
+        item.el.addEventListener('dragover', (e) => e.preventDefault());
+        item.el.addEventListener('drop', (e) => {
+          e.preventDefault();
+          const fromIdx = parseInt(e.dataTransfer.getData('text/plain'), 10);
+          const toIdx = parseInt(item.el.dataset.index, 10);
+          if (fromIdx === toIdx) return;
+          const moved = files.splice(fromIdx, 1)[0];
+          files.splice(toIdx, 0, moved);
+          renderGallery();
+        });
+        gallery.appendChild(item.el);
+      });
+    }
+
+    function updatePostButton() {
+      postBtn.disabled = files.length === 0;
+      if (files.length === 1 && files[0].type.startsWith('video/')) {
+        postBtn.textContent = 'Post Reel';
+      } else if (files.length > 1) {
+        postBtn.textContent = 'Post Carousel';
+      } else {
+        postBtn.textContent = 'Post Photo';
+      }
+    }
+
+    async function handleFiles(fileList) {
+      const media = [...fileList].filter(f => f.type.startsWith('image/') || f.type.startsWith('video/'));
+      if (media.length === 0) return;
+      log('Uploading...');
+      const formData = new FormData();
+      media.forEach(f => formData.append('photos', f));
+      try {
+        const res = await fetch('/api/upload', { method: 'POST', credentials: 'same-origin', body: formData });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        media.forEach((file, i) => {
+          const server = data.files[i];
+          files.push({ name: file.name, filename: server.filename, url: URL.createObjectURL(file), type: server.type });
+        });
+        renderGallery();
+        updatePostButton();
+        log('');
+      } catch (e) {
+        log('Upload failed: ' + e.message, 'error');
+      }
+    }
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      handleFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener('change', () => handleFiles(fileInput.files));
+
+    postBtn.addEventListener('click', async () => {
+      if (files.length === 0) return;
+      postBtn.disabled = true;
+      log('Publishing...');
+      try {
+        const res = await fetch('/api/post', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            files: files.map(f => ({ filename: f.filename, type: f.type })),
+            caption: captionEl.value
+          })
+        });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        log(`Posted successfully! Media id: ${data.id}`, 'success');
+        files.forEach(f => URL.revokeObjectURL(f.url));
+        files = [];
+        renderGallery();
+        captionEl.value = '';
+        updatePostButton();
+      } catch (e) {
+        log('Post failed: ' + e.message, 'error');
+        postBtn.disabled = false;
+      }
+    });
+
+    async function loadPosts() {
+      postsList.innerHTML = '<p style="color:#666">Loading...</p>';
+      try {
+        const res = await fetch('/api/posts', { credentials: 'same-origin' });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        if (data.posts.length === 0) {
+          postsList.innerHTML = '<p style="color:#666">No posts found.</p>';
+          return;
+        }
+        postsList.innerHTML = '';
+        data.posts.forEach(post => {
+          const isVideo = post.media_type && post.media_type.startsWith('VIDEO');
+          const caption = (post.caption || '').slice(0, 60) + ((post.caption || '').length > 60 ? '...' : '');
+          const el = document.createElement('a');
+          el.href = post.permalink || '#';
+          el.target = '_blank';
+          el.className = 'post-item';
+          el.innerHTML = (isVideo
+            ? '<video src="' + (post.media_url || '') + '" muted playsinline loop></video>'
+            : '<img src="' + (post.media_url || '') + '" alt="">') + `
+            <div class="post-overlay">
+              <p><strong>${post.media_type || 'UNKNOWN'}</strong></p>
+              <p>${caption || '(no caption)'}</p>
+            </div>
+          `;
+          postsList.appendChild(el);
+        });
+      } catch (e) {
+        postsList.innerHTML = '<p class="error">Failed to load posts: ' + e.message + '</p>';
+      }
+    }
+
+    loadPostsBtn.addEventListener('click', loadPosts);
+  </script>
+</body>
+</html>
