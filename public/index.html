@@ -172,6 +172,18 @@
     }
     .post-item:hover .post-overlay { opacity: 1; }
     .post-overlay p { margin: 0 0 4px; }
+  .actions { display: flex; gap: 8px; }
+  @media (max-width: 600px) {
+    .container { padding: 20px 12px; }
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .account { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .btn { width: 100%; }
+    .dropzone { padding: 24px 12px; }
+    .thumb { width: 90px; height: 90px; }
+    textarea, input { font-size: 16px; }
+    .actions { flex-direction: column; width: 100%; }
+  }
   </style>
 </head>
 <body>
@@ -182,8 +194,11 @@
     <div class="card" id="accountCard">
       <div class="account">
         <div id="accountInfo">Checking connection...</div>
-        <a href="/auth/facebook" id="connectBtn" class="btn btn-primary">Connect Instagram</a>
-        <a href="/auth/logout" id="logoutBtn" class="btn btn-secondary" style="display:none">Disconnect</a>
+        <div class="actions">
+          <a href="/auth/facebook" id="connectBtn" class="btn btn-primary">Connect Instagram</a>
+          <a href="/auth/logout" id="logoutBtn" class="btn btn-secondary" style="display:none">Disconnect</a>
+          <a href="/posts.html" class="btn btn-secondary">View posts</a>
+        </div>
       </div>
     </div>
 
@@ -207,11 +222,6 @@
       <div id="log" class="log" style="display:none"></div>
     </div>
 
-    <div class="card" id="postsCard" style="display:none">
-      <h2 style="margin:0 0 12px; font-size:18px;">Your Posts</h2>
-      <button id="loadPostsBtn" class="btn btn-secondary" style="margin-bottom:12px">Refresh posts</button>
-      <div id="postsList" class="posts-list"></div>
-    </div>
   </div>
 
   <script>
@@ -225,9 +235,6 @@
     const captionEl = document.getElementById('caption');
     const postBtn = document.getElementById('postBtn');
     const logEl = document.getElementById('log');
-    const postsCard = document.getElementById('postsCard');
-    const loadPostsBtn = document.getElementById('loadPostsBtn');
-    const postsList = document.getElementById('postsList');
 
     let files = []; // { name, filename, url, type, el }
 
@@ -255,8 +262,6 @@
           connectBtn.style.display = 'none';
           logoutBtn.style.display = 'inline-flex';
           postCard.style.display = 'block';
-          postsCard.style.display = 'block';
-          loadPosts();
         } else {
           accountInfo.textContent = 'Not connected';
         }
@@ -408,7 +413,7 @@
       }
     }
 
-    loadPostsBtn.addEventListener('click', loadPosts);
   </script>
+  <script src="/dark-mode.js" defer></script>
 </body>
 </html>

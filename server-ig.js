@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 3001;
 const API_VERSION = process.env.INSTAGRAM_API_VERSION || 'v23.0';
 const GRAPH_BASE = `https://graph.instagram.com/${API_VERSION}`;
